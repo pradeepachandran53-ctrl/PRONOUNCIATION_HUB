@@ -1,237 +1,1041 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pronunciation Hub - 1000 Words Offline</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Translate words, learn meanings, and practice pronunciation.">
+<link rel="manifest" href="./manifest.json">
+<title>Pronunciation Hub</title>
+
 <style>
-:root{ --bg:#111827; --card:#1f2937; --text:white; --muted:#9ca3af; --border:#374151; --result:#111827; }
-[data-theme="light"]{ --bg:#f3f4f6; --card:white; --text:#111827; --muted:#6b7280; --border:#e5e7eb; --result:#f9fafb; }
-body{font-family:Arial;background:var(--bg);color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:20px}
-.box{background:var(--card);padding:30px;border-radius:16px;width:460px;text-align:center;border:1px solid var(--border)}
-.app-title{font-size:26px;font-weight:bold;margin:0;color:#10b981}
-.app-subtitle{font-size:12px;color:var(--muted);margin:5px 0 15px 0}
-input, select{padding:12px;border-radius:8px;border:1px solid var(--border);font-size:14px;margin:5px 0;background:var(--result);color:var(--text);width:85%}
-button{padding:12px 15px;margin:5px;border:none;border-radius:8px;background:#2563eb;color:white;cursor:pointer;font-weight:bold;font-size:13px}
-.result{margin-top:15px;background:var(--result);padding:16px;border-radius:12px;text-align:left;line-height:1.8;font-size:14px;border:1px solid var(--border);min-height:80px}
-.badge{padding:6px 12px;border-radius:20px;font-size:12px;display:inline-block;margin:3px}
-.badge.offline{background:#10b981;color:white;font-weight:bold}
-.badge.count{background:#8b5cf6;color:white}
-.history{margin-top:15px;background:var(--result);padding:12px;border-radius:10px;text-align:left;max-height:120px;overflow-y:auto;border:1px solid var(--border)}
-.h-item{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px}
-.theme-btn{background:var(--border);padding:6px 10px;font-size:12px;border-radius:20px;color:var(--text)}
-.login-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:300}
-.login-box{background:var(--card);padding:25px;border-radius:16px;width:340px;text-align:center;border:1px solid var(--border)}
-.tab-btn{padding:8px 16px;border-radius:20px;font-size:13px;background:var(--border);color:var(--muted);margin:3px}
-.tab-btn.active{background:#2563eb;color:white}
-.score-box{background:#1e293b;padding:12px;border-radius:10px;margin-top:10px;text-align:center;border:1px solid #334155}
+:root {
+  --bg:#08111f; --panel:#101d30; --panel2:#14243a;
+  --text:#eaf2ff; --muted:#9aacc4; --line:#263852;
+  --accent:#2dd4bf; --blue:#60a5fa; --danger:#fb7185;
+  --shadow:0 18px 50px #0004;
+}
+[data-theme="light"] {
+  --bg:#f1f5f9; --panel:#fff; --panel2:#f8fafc;
+  --text:#172033; --muted:#64748b; --line:#dbe3ed;
+  --accent:#0d9488; --blue:#2563eb; --shadow:0 16px 38px #33415515;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; min-height:100vh; padding:24px;
+  background:radial-gradient(ellipse at top,#15304a 0,var(--bg) 55%);
+  color:var(--text); font:15px/1.5 system-ui,sans-serif;
+}
+body[data-theme="light"] {background:linear-gradient(140deg,#e0f2fe,var(--bg) 60%)}
+button,input,select,textarea {font:inherit}
+button {
+  border:0; border-radius:12px; padding:11px 15px; cursor:pointer;
+  font-weight:650; background:var(--accent); color:#062a2b;
+  transition:filter .15s,transform .15s;
+}
+button:hover {filter:brightness(1.08);transform:translateY(-1px)}
+button:disabled {opacity:.5;cursor:wait;transform:none}
+.secondary {background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.blue {background:#2563eb;color:white}
+.red {background:var(--danger);color:#3b0710}
+.wrap {max-width:1150px;margin:auto;filter:brightness(var(--brightness,1))}
+.top {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
+.brand {display:flex;align-items:center;gap:13px}
+.logo {
+  height:48px;width:48px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#2dd4bf,#3b82f6);font-size:24px;
+}
+h1 {font-size:clamp(22px,4vw,30px);margin:0}
+h2 {font-size:19px;margin:0 0 12px}
+h3 {font-size:16px;margin:0 0 8px}
+.subtitle,.empty {color:var(--muted);font-size:13px}
+.top-actions,.buttons,.upload-actions {display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.grid {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:20px}
+.panel {
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  padding:22px;box-shadow:var(--shadow);
+}
+.main-panel {padding:clamp(18px,4vw,30px)}
+.section-label {
+  color:var(--muted);font-size:12px;text-transform:uppercase;
+  letter-spacing:1px;font-weight:700;
+}
+.word-input,.text-area {
+  width:100%;padding:15px;border:1px solid var(--line);border-radius:14px;
+  background:var(--panel2);color:var(--text);font-size:17px;outline:none;
+  margin:10px 0 14px;
+}
+.word-input:focus,select:focus,textarea:focus {
+  border-color:var(--accent);box-shadow:0 0 0 3px #2dd4bf25;
+}
+.controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.control label {font-size:13px;color:var(--muted)}
+.control select {
+  width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);margin-top:6px;
+}
+.buttons {margin:16px 0}
+.buttons button {flex:1;min-width:130px}
+.result {
+  border:1px solid var(--line);background:var(--panel2);
+  padding:18px;border-radius:16px;min-height:100px;overflow-wrap:anywhere;
+}
+.translation {font-size:clamp(22px,4vw,30px);font-weight:750;color:var(--accent);margin:5px 0}
+.pronunciation {font-size:21px;font-weight:700;color:var(--blue);margin:5px 0}
+.result-row {padding:10px 0;border-bottom:1px solid var(--line)}
+.result-row:last-child {border-bottom:0}
+.source-tag {
+  display:inline-block;padding:4px 9px;border-radius:20px;background:#0d94881c;
+  color:var(--accent);font-size:12px;margin:5px 0;
+}
+.feedback {
+  margin-top:12px;border:1px solid var(--line);background:var(--panel2);
+  border-radius:14px;padding:14px;text-align:center;
+}
+.score {font-size:30px;font-weight:800}
+.sidebar {display:flex;flex-direction:column;gap:16px}
+.history {max-height:300px;overflow:auto;margin-top:10px}
+.hist-item {
+  display:flex;justify-content:space-between;gap:8px;padding:10px 5px;
+  border-bottom:1px solid var(--line);cursor:pointer;
+}
+.hist-item:hover {color:var(--accent)}
+.hist-item small {color:var(--muted);white-space:nowrap}
+.status {display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:12px}
+.dot {height:8px;width:8px;background:#22c55e;border-radius:50%;flex-shrink:0}
+.tool-section {margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.brightness-control {display:flex;align-items:center;gap:10px;margin-top:12px}
+.brightness-control input {flex:1;min-width:80px}
+.upload-box {border:2px dashed var(--line);border-radius:15px;padding:20px;text-align:center;background:var(--panel2)}
+.upload-box p {color:var(--muted);font-size:13px}
+.preview {max-width:100%;max-height:260px;border-radius:12px;margin-top:14px;display:none}
+.text-area {min-height:110px;resize:vertical;font-size:15px}
+.progress {height:7px;background:var(--line);border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-bar {height:100%;width:0;background:var(--accent);transition:width .2s}
+.camera-video {width:100%;border-radius:12px;margin-top:12px;display:none}
+.tips-list {padding-left:20px;color:var(--muted);font-size:13px}
+.card-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat-card {
+  background:var(--panel2);border:1px solid var(--line);border-radius:15px;
+  padding:15px;min-width:0;
+}
+.stat-number {font-size:27px;font-weight:800;color:var(--accent)}
+.stat-caption {font-size:12px;color:var(--muted)}
+.word-card {
+  background:linear-gradient(135deg,#0f766e22,#2563eb22);
+  border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;
+}
+.word-card .big-word {font-size:25px;font-weight:800}
+.challenge-word {
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:9px 0;border-bottom:1px solid var(--line);
+}
+.challenge-word:last-child {border:0}
+.challenge-word label {display:flex;align-items:center;gap:9px;flex:1}
+.challenge-word input {accent-color:var(--accent);width:17px;height:17px}
+.mini-bar {height:9px;background:var(--line);border-radius:20px;overflow:hidden}
+.mini-bar span {display:block;height:100%;background:var(--accent);width:0}
+.modal {
+  position:fixed;inset:0;background:#020617bb;display:none;
+  align-items:center;justify-content:center;padding:20px;z-index:10;
+}
+.modal-card {
+  width:min(420px,100%);background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:24px;
+}
+.modal-card input {
+  display:block;width:100%;margin:9px 0;padding:12px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+}
+.modal-card button {width:100%;margin-top:8px}
+.foot {text-align:center;color:var(--muted);font-size:12px;margin:22px 0}
+.hide {display:none!important}
+@media(max-width:760px) {
+  body {padding:14px}.top {align-items:flex-start}.grid {grid-template-columns:1fr}
+  .panel {padding:18px}.brand {gap:9px}.logo {height:40px;width:40px}
+}
+@media(max-width:420px) {
+  .top {flex-wrap:wrap}.controls,.card-grid {grid-template-columns:1fr}
+  .buttons button {min-width:100%}
+}
 </style>
 </head>
+
 <body data-theme="dark">
-<div class="box">
+<div class="wrap" id="appShell">
 
-<div style="display:flex;justify-content:space-between;align-items:center">
-<div style="text-align:left">
-<h1 class="app-title">📚 Pronunciation Hub</h1>
-<div class="app-subtitle">100% OFFLINE - 1000+ Words</div>
+<header class="top">
+  <div class="brand">
+    <div class="logo">🗣️</div>
+    <div>
+      <h1>Pronunciation Hub</h1>
+      <div class="subtitle">Translate · Listen · Practice · Learn</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="secondary" id="themeBtn" title="Toggle theme">☀️</button>
+    <button class="secondary" id="installBtn">📲 Install App</button>
+    <button class="secondary" id="browserBtn">🌐 Open in Browser</button>
+    <button class="secondary" id="accountBtn">👤 Login</button>
+    <button class="red hide" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<!-- LEARNING DASHBOARD -->
+<section class="panel" style="margin-bottom:20px">
+  <div class="section-label">📊 Learning Progress Dashboard</div>
+  <div class="card-grid" style="margin-top:12px">
+    <div class="stat-card"><div class="stat-number" id="statWords">0</div><div class="stat-caption">Words practised</div></div>
+    <div class="stat-card"><div class="stat-number" id="statAverage">0%</div><div class="stat-caption">Average pronunciation score</div></div>
+    <div class="stat-card"><div class="stat-number" id="statChallenges">0</div><div class="stat-caption">Challenges completed</div></div>
+    <div class="stat-card"><div class="stat-number" id="statStreak">0 🔥</div><div class="stat-caption">Current learning streak (days)</div></div>
+  </div>
+  <div class="section-label">Overall daily challenge progress</div>
+  <div class="mini-bar" style="margin-top:8px"><span id="dashboardProgress"></span></div>
+  <p class="empty" id="dashboardMessage">Start practising to build your learning progress.</p>
+</section>
+
+<div class="grid">
+<main class="panel main-panel">
+
+  <!-- WORD OF THE DAY -->
+  <div class="section-label">🌟 Word of the Day</div>
+  <div class="word-card">
+    <div class="big-word" id="dailyWord">Loading...</div>
+    <div id="dailyMeaning" class="translation"></div>
+    <div><strong>Tamil pronunciation:</strong> <span id="dailyPronunciation" class="pronunciation"></span></div>
+    <p class="empty" id="dailyExample"></p>
+    <div class="buttons">
+      <button class="blue" id="dailySpeakBtn">🔊 Listen</button>
+      <button class="secondary" id="dailyPracticeBtn">Practise this word</button>
+    </div>
+  </div>
+
+  <!-- DAILY CHALLENGE -->
+  <div class="tool-section">
+    <div class="section-label">🎯 Daily Practice Challenge</div>
+    <p class="empty">Practise five words every day. Your completed words are saved in this browser.</p>
+    <div id="challengeList"></div>
+    <div class="mini-bar"><span id="challengeProgress"></span></div>
+    <p class="empty" id="challengeStatus">Complete all five words to finish today's challenge.</p>
+    <button class="secondary" id="resetChallengeBtn">Reset today's challenge</button>
+  </div>
+
+  <div class="tool-section">
+    <div class="section-label">Practice a word or phrase</div>
+    <input class="word-input" id="wordInput" placeholder="Enter a word or sentence..." autocomplete="off" aria-label="Enter a word or sentence">
+
+    <div class="controls">
+      <div class="control"><label for="sourceLang">Translate from</label><select id="sourceLang"></select></div>
+      <div class="control"><label for="targetLang">Translate to / Meaning</label><select id="targetLang"></select></div>
+      <div class="control"><label for="pronunciationLang">Pronunciation language</label><select id="pronunciationLang"></select></div>
+    </div>
+
+    <div class="buttons">
+      <button id="translateBtn">🌐 Translate & Meaning</button>
+      <button class="blue" id="speakBtn">🔊 Listen</button>
+      <button id="practiceBtn">🎤 Practice</button>
+    </div>
+    <div class="buttons">
+      <button class="secondary" id="downloadBtn">⬇️ Download Word</button>
+      <button class="secondary" id="searchBtn">🔎 Search Web</button>
+      <button class="secondary" id="hiBtn">👋 Say Hi</button>
+    </div>
+
+    <div id="result" class="result">
+      <span class="empty">Enter a word and press Enter. It will be pronounced first, followed by its translation.</span>
+    </div>
+    <div id="scoreBox"></div>
+
+    <div class="status"><span class="dot"></span><span id="statusText">Ready · Translation cache is stored locally</span></div>
+
+    <div class="tool-section">
+      <div class="section-label">☀️ Screen brightness</div>
+      <div class="brightness-control">
+        <span>🌙</span><input type="range" id="brightnessSlider" min="60" max="120" value="100" step="5">
+        <span>☀️</span><strong id="brightnessValue">100%</strong>
+      </div>
+      <p class="empty">Adjust the brightness of the application display.</p>
+    </div>
+
+    <!-- OCR -->
+    <div class="tool-section">
+      <div class="section-label">📷 Image to Text (OCR)</div>
+      <p class="empty">Upload an image or capture a photo. Extract text for translation and pronunciation practice.</p>
+      <div class="upload-box">
+        <div class="upload-actions">
+          <button class="secondary" id="uploadBtn">🖼️ Upload Image</button>
+          <button class="blue" id="cameraBtn">📸 Open Camera</button>
+        </div>
+        <input type="file" id="imageInput" accept="image/*" class="hide">
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hide">
+        <img id="imagePreview" class="preview" alt="Selected image preview">
+        <video id="cameraVideo" class="camera-video" autoplay playsinline></video>
+        <div class="upload-actions" style="margin-top:12px">
+          <button class="secondary hide" id="captureBtn">Capture Photo</button>
+          <button class="secondary hide" id="stopCameraBtn">Close Camera</button>
+        </div>
+      </div>
+      <div id="ocrStatus" class="empty" style="margin-top:12px">OCR is ready.</div>
+      <div class="progress"><div class="progress-bar" id="ocrProgress"></div></div>
+      <label class="section-label" for="ocrText">Extracted text</label>
+      <textarea id="ocrText" class="text-area" placeholder="Extracted image text will appear here..."></textarea>
+      <div class="buttons">
+        <button id="extractBtn">🔍 Extract Text</button>
+        <button class="blue" id="useOcrBtn">Use for Practice</button>
+        <button class="secondary" id="clearOcrBtn">Clear</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<aside class="sidebar">
+  <section class="panel">
+    <div class="section-label">🏆 Pronunciation Score History</div>
+    <div id="scoreHistory" class="history"><div class="empty">No scores yet.</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-label">Your recent practice</div>
+    <div id="history" class="history"><div class="empty">No history yet.</div></div>
+    <button class="secondary" id="clearHistory" style="width:100%;margin-top:10px">Clear history</button>
+  </section>
+
+  <section class="panel">
+    <div class="section-label">Practice tips</div>
+    <ul class="tips-list">
+      <li>Press Enter to hear the original word first.</li>
+      <li>Choose Tamil or another language for pronunciation.</li>
+      <li>Listen carefully before speaking.</li>
+      <li>Speak clearly and slowly.</li>
+      <li>Repeat the daily challenge to build consistency.</li>
+      <li>Use OCR to practise text from images.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="section-label">Application information</div>
+    <p class="empty">Translation uses MyMemory API. Pronunciation guide uses Google Input Tools when available. OCR uses Tesseract.js.</p>
+    <p class="empty">History, progress, scores, and translation cache are stored locally in this browser.</p>
+    <p class="empty">Login is a local demo only. Do not use real or sensitive passwords.</p>
+  </section>
+</aside>
 </div>
-<button id="loginBtn" class="theme-btn" style="background:#fff;color:#111827" onclick="openLogin()">👤 Login</button>
+
+<footer class="foot">Pronunciation Hub · Translation · OCR · Pronunciation · Daily Learning · PWA</footer>
 </div>
 
-<div style="margin:10px 0">
-<span class="badge offline">● OFFLINE ACTIVE</span>
-<span class="badge count">1000+ Words Built-in</span>
-</div>
-
-<div style="display:flex;justify-content:center;gap:5px;margin-bottom:10px">
-<button class="theme-btn" onclick="setTheme('dark')">🌙</button>
-<button class="theme-btn" onclick="setTheme('light')">☀️</button>
-<button id="logoutBtn" class="theme-btn" style="background:#ef4444;color:white;display:none" onclick="doLogout()">Logout</button>
-</div>
-
-<div id="userInfo" style="font-size:12px;color:#10b981;margin-bottom:8px;display:none"></div>
-
-<input type="text" id="wordInput" placeholder="Type ANY word - 1000+ offline - try: beautiful, important, computer" autocomplete="off">
-
-<div style="margin:10px 0">
-<label style="color:var(--muted);font-size:13px">Language:</label>
-<select id="meaningLang" onchange="pronounceWord()" style="width:70%">
-<option value="ta" selected>Tamil - தமிழ்</option>
-<option value="ko">Korean - 한국어</option>
-<option value="hi">Hindi - हिंदी</option>
-<option value="en">English</option>
-<option value="ja">Japanese - 日本語</option>
-<option value="te">Telugu - తెలుగు</option>
-<option value="ml">Malayalam</option>
-<option value="fr">French</option>
-<option value="de">German</option>
-<option value="es">Spanish</option>
-</select>
-</div>
-
-<div>
-<button onclick="pronounceWord()">Pronounce 🔊</button>
-<button style="background:#10b981" onclick="testPronunciation()">Test My Pronunciation 🎤</button>
-</div>
-
-<div id="score"></div>
-
-<div class="result" id="result"><b>📚 1000+ Words OFFLINE ✅</b><br>Try any word: agile, computer, beautiful, important, education, technology, university, beautiful, important<br><br>Works without internet - instant meaning</div>
-
-<div class="history"><div style="display:flex;justify-content:space-between"><b style="font-size:14px">🕒 History (Offline)</b><button style="background:#ef4444;padding:4px 8px;font-size:11px;border-radius:8px;color:white;border:none" onclick="clearHistory()">Clear</button></div><div id="historyList" style="margin-top:8px;color:var(--muted);font-size:13px"></div></div>
-
-<div style="margin-top:12px;font-size:11px;color:var(--muted)">© 2026 Pronunciation Hub - 1000+ Offline - No Internet Needed</div>
-</div>
-
-<div class="login-modal" id="loginModal">
-<div class="login-box">
-<h2 style="color:#10b981">📚 Pronunciation Hub</h2>
-<p style="font-size:12px;color:var(--muted)">Offline Email Login</p>
-<div style="margin-bottom:12px">
-<button id="loginTab" class="tab-btn active" onclick="switchTab('login')">Login</button>
-<button id="signupTab" class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
-</div>
-<div id="loginForm">
-<input type="email" id="loginEmail" placeholder="Email ID" style="width:90%">
-<input type="password" id="loginPassword" placeholder="Password" style="width:90%">
-<button onclick="doLogin()" style="background:#2563eb;width:92%">Login 🔐</button>
-<button onclick="closeLogin()" style="background:var(--border);width:92%;color:var(--text)">Cancel</button>
-<div id="loginError" style="color:#ef4444;font-size:12px;margin-top:8px"></div>
-</div>
-<div id="signupForm" style="display:none">
-<input type="text" id="signupName" placeholder="Full Name" style="width:90%">
-<input type="email" id="signupEmail" placeholder="Email ID" style="width:90%">
-<input type="password" id="signupPassword" placeholder="Password" style="width:90%">
-<input type="password" id="signupConfirm" placeholder="Confirm Password" style="width:90%">
-<button onclick="doSignup()" style="background:#10b981;width:92%">Create Account ✅</button>
-<button onclick="closeLogin()" style="background:var(--border);width:92%;color:var(--text)">Cancel</button>
-<div id="signupError" style="color:#ef4444;font-size:12px;margin-top:8px"></div>
-</div>
-</div>
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+  <div class="modal-card">
+    <h2>Local Account</h2>
+    <p class="empty">Demo accounts are stored in this browser only. This is not secure authentication.</p>
+    <input id="accountName" placeholder="Name (for signup)">
+    <input id="accountEmail" type="email" placeholder="Email">
+    <input id="accountPassword" type="password" placeholder="Password">
+    <button id="signupBtn">Create account</button>
+    <button class="blue" id="loginSubmit">Login</button>
+    <button class="secondary" id="closeModal">Cancel</button>
+    <div id="loginMessage" class="empty"></div>
+  </div>
 </div>
 
 <script>
-function setTheme(t){document.body.setAttribute('data-theme', t);localStorage.setItem('ph_theme', t);}
-setTheme(localStorage.getItem('ph_theme')||'dark');
-let originalWord="";
-document.getElementById("wordInput").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); pronounceWord(); } });
-function switchTab(tab){ document.getElementById("loginForm").style.display=tab==='login'?'block':'none'; document.getElementById("signupForm").style.display=tab==='signup'?'block':'none'; document.getElementById("loginTab").className=tab==='login'?'tab-btn active':'tab-btn'; document.getElementById("signupTab").className=tab==='signup'?'tab-btn active':'tab-btn'; }
-function openLogin(){document.getElementById("loginModal").style.display="flex";}
-function closeLogin(){document.getElementById("loginModal").style.display="none";}
-function getUsers(){ try{return JSON.parse(localStorage.getItem("ph_users")||"[]")}catch(e){return []} }
-function saveUsers(u){ localStorage.setItem("ph_users", JSON.stringify(u)); }
-function doSignup(){ let name=document.getElementById("signupName").value.trim(); let email=document.getElementById("signupEmail").value.trim().toLowerCase(); let pass=document.getElementById("signupPassword").value; let confirm=document.getElementById("signupConfirm").value; let err=document.getElementById("signupError"); if(!name||!email||!pass){ err.textContent="Fill all"; return; } if(pass!==confirm){ err.textContent="No match"; return; } let users=getUsers(); if(users.find(x=>x.email===email)){ err.textContent="Exists, Login"; return; } users.push({name,email,password:pass}); saveUsers(users); localStorage.setItem("ph_current_user", JSON.stringify({name,email})); closeLogin(); updateLoginUI(); }
-function doLogin(){ let email=document.getElementById("loginEmail").value.trim().toLowerCase(); let pass=document.getElementById("loginPassword").value; let err=document.getElementById("loginError"); let users=getUsers(); let user=users.find(u=>u.email===email && u.password===pass); if(!user){ err.textContent="Wrong"; return; } localStorage.setItem("ph_current_user", JSON.stringify({name:user.name,email:user.email})); closeLogin(); updateLoginUI(); }
-function doLogout(){ localStorage.removeItem("ph_current_user"); updateLoginUI(); renderHistory(); }
-function updateLoginUI(){ let user=JSON.parse(localStorage.getItem("ph_current_user")||"null"); let b=document.getElementById("loginBtn"); let l=document.getElementById("logoutBtn"); let i=document.getElementById("userInfo"); if(user){ b.textContent="👤 "+user.name; b.style.background="#10b981"; b.style.color="white"; l.style.display="inline-block"; i.style.display="block"; i.textContent="✅ "+user.email+" (Offline)"; }else{ b.textContent="👤 Login"; b.style.background="#fff"; b.style.color="#111827"; l.style.display="none"; i.style.display="none"; } }
-updateLoginUI();
+"use strict";
+const $ = id => document.getElementById(id);
 
-// OFFLINE GENERATORS FOR ANY WORD - NO INTERNET
-function genTamil(word){
-  let w=word.toLowerCase().trim();
-  const map={'agile':'அஜைல்','king':'கிங்','world':'வேர்ல்ட்','computer':'கம்ப்யூட்டர்','school':'ஸ்கூல்','pineapple':'பைனாப்பிள்','book':'புக்','water':'வாட்டர்','beautiful':'பியூட்டிஃபுல்','important':'இம்பார்ட்டன்ட்','education':'எஜுகேஷன்','technology':'டெக்னாலஜி','university':'யுனிவர்சிட்டி','pradeep':'பிரதீப்'};
-  if(map[w]) return map[w];
-  const base={b:'ப',c:'க',d:'ட',f:'ஃப',g:'க',j:'ஜ',k:'க',l:'ல',m:'ம',n:'ன',p:'ப',q:'க',r:'ர',s:'ஸ',t:'ட',v:'வ',w:'வ',y:'ய',z:'ஸ',h:'ஹ'};
-  let res=''; let pend='';
-  for(let i=0;i<w.length;i++){
-    let ch=w[i];
-    if(/[aeiou]/.test(ch)){
-      if(pend){ if(ch==='a') res+=pend; else if(ch==='i') res+=pend+'ி'; else if(ch==='e') res+=pend+'ெ'; else if(ch==='o') res+=pend+'ொ'; else if(ch==='u') res+=pend+'ு'; pend=''; }
-      else if(ch==='a'&&i===0) res+='அ';
-    }else{ if(pend) res+=pend+'்'; pend=base[ch]||ch; }
-  }
-  if(pend) res+=pend+'்'; return res.replace(/்ி/g,'ி')||'அஜைல்';
-}
-function genKorean(word){
-  let w=word.toLowerCase();
-  const map={'agile':'애자일','king':'킹','world':'월드','computer':'컴퓨터','school':'학교','pineapple':'파인애플','book':'북','water':'워터','beautiful':'뷰티풀','important':'임포턴트','education':'에듀케이션','technology':'테크놀로지','university':'유니버시티','pradeep':'프라딥','love':'러브','hello':'헬로'};
-  if(map[w]) return map[w];
-  const base={a:'아',b:'비',c:'시',d:'디',e:'에',f:'에프',g:'지',h:'에이치',i:'이',j:'제이',k:'케이',l:'엘',m:'엠',n:'엔',o:'오',p:'피',q:'큐',r:'알',s:'에스',t:'티',u:'유',v:'브이',w:'더블유',x:'엑스',y:'와이',z:'제트'};
-  let res=''; for(let ch of w){ res+=base[ch]||ch; } return res.substring(0,12);
-}
-function genHindi(word){
-  let w=word.toLowerCase();
-  const map={'agile':'एजाइल','king':'किंग','world':'वर्ल्ड','computer':'कंप्यूटर','school':'स्कूल','pineapple':'पाइनएप्पल','book':'बुक','water':'वाटर','beautiful':'ब्यूटीफुल','important':'इम्पोर्टेन्ट','education':'एजुकेशन','technology':'टेक्नोलॉजी','university':'यूनिवर्सिटी','pradeep':'प्रदीप'};
-  if(map[w]) return map[w];
-  const base={a:'अ',b:'ब',c:'क',d:'ड',e:'ए',f:'फ',g:'ग',h:'ह',i:'इ',j:'ज',k:'क',l:'ल',m:'म',n:'न',o:'ओ',p:'प',q:'क',r:'र',s:'स',t:'ट',u:'उ',v:'व',w:'व',x:'क्स',y:'य',z:'ज'};
-  let res=''; for(let ch of w){ res+=base[ch]||ch; } return res.substring(0,12);
-}
-function genJapanese(word){
-  const map={'agile':'アジャイル','king':'キング','world':'ワールド','computer':'コンピューター','school':'スクール'};
-  if(map[word.toLowerCase()]) return map[word.toLowerCase()];
-  return word+' (カタカナ)';
-}
-
-// 1000+ WORDS OFFLINE DICTIONARY - COMMON ENGLISH WORDS
-const OFFLINE_DICT={
-'agile':'quick and flexible','king':'male ruler','world':'earth','computer':'electronic device for data','school':'place for education','pineapple':'tropical fruit','book':'written work','water':'clear liquid for life','love':'deep affection','hello':'greeting','good':'nice','work':'job','life':'existence','time':'duration','day':'24 hours','people':'humans','beautiful':'pleasing to look at','important':'very necessary','education':'process of learning','technology':'application of science','university':'higher education institution','college':'higher education','method':'way of doing','management':'process of managing','computer science':'study of computers','placement':'job arrangement','development':'growth process','language':'system of communication','pronunciation':'way of speaking a word','meaning':'what something means','translation':'changing language','dictionary':'book of words and meanings','student':'person who studies','teacher':'person who teaches','family':'group of relatives','friend':'person you like','house':'building to live','food':'what you eat','money':'currency','business':'commercial activity','market':'place to buy and sell','service':'help or work','system':'set of connected things','information':'facts or knowledge','government':'group that governs','company':'business organization','problem':'difficulty','question':'asking for information','answer':'reply','story':'narrative','fact':'true information','idea':'thought or concept','power':'ability to control','part':'piece','place':'location','year':'12 months','way':'method','many':'a lot','man':'adult male','woman':'adult female','child':'young person','number':'mathematical value','group':'collection','country':'nation','state':'condition or region','city':'large town','community':'group of people','name':'word to identify','hand':'body part','home':'place to live','week':'7 days','word':'unit of language','program':'plan or software','issue':'topic or problem','side':'edge','kind':'type','head':'top part of body','door':'entrance','line':'long thin mark','end':'final part','form':'shape','case':'situation or container','government':'ruling group','company':'business','part':'portion','number':'digit','group':'team','problem':'issue','fact':'truth','hand':'arm part','person':'human','place':'location','case':'instance','week':'seven days','company':'firm','system':'structure','program':'plan','question':'query','work':'job','government':'authority','number':'count','night':'dark time','point':'dot or idea','home':'house','water':'liquid','room':'space','mother':'female parent','area':'region','money':'cash','story':'tale','fact':'truth','month':'30 days','lot':'many','right':'correct','study':'learning','book':'reading material','eye':'vision organ','job':'work','word':'language unit','business':'trade','issue':'matter','side':'flank','kind':'sort','head':'leader','service':'assistance','friend':'companion','father':'male parent','power':'strength','hour':'60 minutes','game':'play','line':'row','end':'finish','member':'part of group','law':'rule','car':'vehicle','city':'urban area','community':'society','name':'title','president':'leader','team':'group','minute':'60 seconds','idea':'concept','kid':'child','body':'physical form','information':'data','back':'rear','parent':'mother or father','face':'front of head','others':'other people','level':'height','office':'workplace','door':'entry','health':'wellness','person':'individual','art':'creativity','war':'conflict','history':'past events','party':'celebration','result':'outcome','change':'difference','morning':'early day','reason':'cause','research':'study','girl':'female child','guy':'man','moment':'instant','air':'atmosphere','teacher':'educator','force':'strength','education':'learning','foot':'leg part','boy':'male child','age':'how old','policy':'plan','music':'sound art','market':'shopping area','sense':'feeling','nation':'country','plan':'scheme','college':'university','interest':'curiosity','death':'end of life','experience':'knowledge from doing','job':'employment','process':'procedure','heat':'hotness','economy':'financial system','media':'communication channels','film':'movie','thing':'object','law':'legal rule','way':'path','food':'nutrition','understanding':'comprehension','quality':'standard','theory':'idea to explain','growth':'increase','share':'portion','event':'happening','industry':'manufacturing','cost':'price','plant':'living organism','image':'picture','support':'help','technology':'tech','management':'control','base':'foundation','performance':'show','model':'example','bank':'financial institution','author':'writer','purpose':'reason','need':'requirement','class':'group of students','statement':'declaration','field':'area','situation':'circumstance','production':'making','investment':'putting money in','choice':'selection','effort':'attempt','failure':'not succeeding','action':'doing something','institution':'organization','player':'person who plays','example':'sample','project':'task','activity':'action','analysis':'examination','strategy':'plan','attention':'focus','customer':'buyer','player':'gamer','success':'achievement','resource':'supply','stock':'supply','trade':'buy and sell','budget':'financial plan','population':'people in area','approach':'method','series':'sequence','contribution':'giving','estate':'property','sector':'division','competition':'contest','finance':'money management','decision':'choice made','understanding':'comprehension'
+const LANG_NAMES = {
+  en:"English",ta:"Tamil",hi:"Hindi",ko:"Korean",ja:"Japanese",
+  te:"Telugu",ml:"Malayalam",fr:"French",de:"German",es:"Spanish",
+  it:"Italian",pt:"Portuguese",zh:"Chinese",ar:"Arabic",ru:"Russian",
+  bn:"Bengali",ur:"Urdu",tr:"Turkish",id:"Indonesian",th:"Thai",
+  vi:"Vietnamese",nl:"Dutch",sv:"Swedish",pl:"Polish",uk:"Ukrainian",el:"Greek"
+};
+const LANG_LOCALES = {
+  en:"en-US",ta:"ta-IN",hi:"hi-IN",ko:"ko-KR",ja:"ja-JP",te:"te-IN",
+  ml:"ml-IN",fr:"fr-FR",de:"de-DE",es:"es-ES",it:"it-IT",pt:"pt-PT",
+  zh:"zh-CN",ar:"ar-SA",ru:"ru-RU",bn:"bn-IN",ur:"ur-PK",tr:"tr-TR",
+  id:"id-ID",th:"th-TH",vi:"vi-VN",nl:"nl-NL",sv:"sv-SE",pl:"pl-PL",
+  uk:"uk-UA",el:"el-GR"
+};
+const OCR_LANGUAGES = {
+  en:"eng",ta:"tam",hi:"hin",ko:"kor",ja:"jpn",te:"tel",ml:"mal",
+  fr:"fra",de:"deu",es:"spa",it:"ita",pt:"por",zh:"chi_sim",ar:"ara",
+  ru:"rus",bn:"ben",ur:"urd",tr:"tur",id:"ind",th:"tha",vi:"vie",
+  nl:"nld",sv:"swe",pl:"pol",uk:"ukr",el:"ell"
 };
 
-// Add 800 more common words programmatically
-const commonWords=['able','about','above','abroad','absolute','academic','accept','access','accident','account','achieve','across','act','action','active','activity','actor','actress','actual','adapt','add','addition','additional','address','administration','admit','adult','advance','advantage','adventure','advertising','advice','advise','affair','affect','afford','afraid','after','afternoon','again','against','age','agency','agent','ago','agree','agreement','ahead','air','airport','alarm','album','alcohol','alert','alien','align','alike','alive','all','allow','almost','alone','along','already','also','alter','alternative','although','always','amazing','ambition','among','amount','analysis','analyze','ancient','and','anger','angle','angry','animal','anniversary','announce','annual','another','answer','anxiety','any','anybody','anyone','anything','anyway','anywhere','apart','apartment','apparent','appeal','appear','appearance','application','apply','appoint','appointment','appreciate','approach','appropriate','approval','approve','approximately','architect','area','argue','argument','arise','arm','around','arrange','arrest','arrival','arrive','art','article','artist','artistic','as','aside','ask','asleep','aspect','assault','assert','assess','asset','assign','assist','assume','assure','at','athlete','atmosphere','attach','attack','attempt','attend','attention','attitude','attract','attribute','audience','author','authority','available','average','avoid','award','aware','away','awesome','awful','baby','back','background','bad','badly','bag','bake','balance','ball','ban','band','bank','bar','barely','barrel','barrier','base','baseball','basic','basket','basketball','bathroom','battery','battle','be','beach','bean','bear','beat','beauty','because','become','beef','before','begin','behavior','behind','being','belief','believe','bell','belong','below','belt','bench','bend','beneath','benefit','beside','besides','best','bet','better','between','beyond','bicycle','bid','big','bike','bill','billion','bind','bird','birth','birthday','bit','bite','black','blade','blame','blanket','blast','blind','block','blood','blow','blue','board','boat','body','bomb','bone','bonus','boom','boot','border','born','borrow','boss','both','bother','bottle','bottom','boundary','bowl','box','boy','boyfriend','brain','branch','brand','bread','break','breakfast','breast','breath','breathe','brick','bridge','brief','bright','brilliant','bring','broad','broken','brother','brown','brush','buck','budget','build','building','bullet','bunch','burden','burn','bury','bus','busy','butter','button','buy','buyer','by','cabin','cabinet','cable','cake','calculate','call','camera','camp','campaign','campus','can','cancer','candidate','cap','capability','capable','capacity','capital','captain','capture','car','carbon','card','care','career','careful','carrier','carry','case','cash','cast','cat','catch','category','cause','ceiling','celebrate','celebration','celebrity','cell','center','central','century','ceremony','certain','certainly','chain','chair','chairman','challenge','chamber','champion','championship','chance','change','changing','channel','chapter','character','characteristic','charge','charity','chart','chase','cheap','check','cheek','cheese','chef','chemical','chest','chicken','chief','childhood','chip','chocolate','choice','choose','church','cigarette','circle','circumstance','cite','citizen','city','civil','civilian','claim','class','classic','classroom','clean','clear','clearly','client','climate','climb','clinic','clinical','clock','close','closely','closer','clothes','clothing','cloud','club','clue','cluster','coach','coal','coast','coat','code','coffee','cold','collapse','colleague','collect','collection','college','color','column','combination','combine','come','comedy','comfort','comfortable','command','comment','commercial','commission','commit','commitment','committee','common','communicate','communication','community','company','compare','comparison','compete','competition','competitive','competitor','complain','complaint','complete','completely','complex','component','compose','composition','comprehensive','concentrate','concept','concern','concert','conclude','conclusion','concrete','condition','conduct','conference','confidence','confident','confirm','conflict','confront','confusion','connect','connection','consequence','conservative','consider','considerable','consist','consistent','constant','constitute','construct','consultant','consume','consumer','contact','contain','container','contemporary','content','contest','context','continue','contract','contrast','contribute','control','controversial','controversy','convention','conventional','conversation','convert','convince','cook','cool','cooperation','cop','cope','copy','core','corn','corner','corporate','corporation','correct','cost','cotton','couch','could','council','counselor','count','counter','country','county','couple','courage','course','court','cousin','cover','cow','crack','craft','crash','crazy','cream','crime','criminal','crisis','criteria','critic','critical','criticism','criticize','crop','cross','crowd','crucial','cry','cultural','culture','cup','curious','current','curriculum','custom','customer','cut','cycle','dad','daily','damage','dance','danger','dangerous','dare','dark','darkness','data','date','daughter','day','dead','deal','dealer','dear','death','debate','debt','decade','decide','decision','deck','declare','decline','decrease','deep','deeply','deer','defeat','defend','defense','deficit','define','definitely','definition','degree','delay','deliver','delivery','demand','democracy','demonstrate','deny','department','depend','dependent','depict','depression','depth','derive','describe','description','desert','deserve','design','designer','desire','desk','desperate','despite','destroy','destruction','detail','detailed','detect','determine','develop','development','device','devote','dialogue','die','diet','differ','difference','different','difficult','difficulty','dig','digital','dimension','dining','dinner','direct','direction','director','dirt','dirty','disability','disagree','disappear','disaster','discipline','discover','discovery','discuss','discussion','disease','dish','dismiss','disorder','display','dispute','distance','distinct','distinguish','distribute','district','diverse','divide','division','divorce','do','doctor','document','dog','domestic','dominant','dominate','door','double','doubt','down','downtown','dozen','draft','drag','drama','dramatic','draw','dream','dress','drink','drive','driver','drop','drug','dry','due','during','dust','duty','each','eager','ear','early','earn','earth','ease','easily','east','eastern','easy','eat','economic','economy','edge','edition','editor','educate','education','educational','effect','effective','efficient','effort','egg','eight','either','elderly','elect','election','electric','electricity','electronic','element','elementary','eliminate','elite','else','elsewhere','embrace','emerge','emergency','emotion','emotional','emphasis','emphasize','employ','employee','employer','employment','empty','enable','encounter','encourage','end','enemy','energy','enforcement','engage','engine','engineer','engineering','enhance','enjoy','enormous','enough','ensure','enter','enterprise','entertainment','entire','entirely','entrance','entry','environment','episode','equal','equipment','era','error','escape','especially','essay','essential','establish','estate','estimate','ethics','ethnic','evaluate','even','evening','event','eventually','ever','every','everybody','everyday','everyone','everything','everywhere','evidence','evolution','exact','exactly','examination','examine','example','exceed','excellent','except','exception','exchange','exciting','executive','exercise','exhibit','exist','existence','existing','expand','expansion','expect','expectation','expense','expensive','experience','experiment','expert','explain','explanation','explore','explosion','expose','express','expression','extend','extension','extensive','extent','external','extra','extraordinary','extreme','eye','fabric','face','facility','fact','factor','factory','faculty','fade','fail','failure','fair','faith','fall','false','familiar','family','famous','fan','fantasy','far','farm','farmer','fashion','fast','fat','fate','father','fault','favor','favorite','fear','feature','federal','fee','feed','feel','feeling','fellow','female','fence','few','fiber','fiction','field','fifteen','fifth','fifty','fight','fighter','figure','file','fill','film','final','finally','finance','financial','find','finding','fine','finger','finish','fire','firm','first','fiscal','fish','fishing','fit','fitness','five','fix','flag','flame','flat','flavor','flee','flesh','flight','float','floor','flow','flower','fly','focus','folk','follow','following','food','foot','football','for','force','foreign','forest','forever','forget','form','formal','formation','former','formula','forth','fortune','forward','found','foundation','founder','fourth','frame','framework','free','freedom','freeze','frequency','frequent','fresh','friend','friendly','friendship','from','front','fruit','fuel','full','fully','fun','function','fund','fundamental','funding','funeral','funny','furniture','future','gain','galaxy','gallery','game','gang','gap','garage','garden','garlic','gas','gate','gather','gay','gaze','gear','gender','gene','general','generate','generation','gentleman','gently','get','ghost','giant','gift','gifted','girl','girlfriend','give','given','glad','glance','glass','global','glove','go','goal','God','gold','golden','golf','good','government','governor','grab','grade','gradually','graduate','grain','grand','grant','grass','grave','gray','great','green','grocery','ground','group','grow','growth','guarantee','guard','guess','guest','guide','guideline','guilty','gun','guy','habit','habitat','hair','half','hall','hand','handful','handle','hang','happen','happy','hard','hardly','hat','hate','have','he','head','headline','headquarters','health','healthy','hear','hearing','heart','heat','heaven','heavily','heavy','heel','height','helicopter','hell','hello','help','helpful','her','here','heritage','hero','herself','hey','hi','hide','high','highlight','highly','highway','hill','him','himself','hip','hire','his','historian','historic','historical','history','hit','hold','hole','holiday','holy','home','homeless','honest','honey','honor','hope','horizon','horror','horse','hospital','host','hot','hotel','hour','house','household','housing','how','however','huge','human','humor','hundred','hungry','hunter','hunting','hurt','husband','ice','idea','ideal','identification','identify','identity','if','ignore','ill','illegal','illness','illustrate','image','imagination','imagine','immediate','immigrant','impact','implement','implication','imply','importance','important','impose','impossible','impress','impression','impressive','improve','improvement','in','incentive','incident','include','including','income','incorporate','increase','incredible','indeed','independence','independent','index','indicate','indication','individual','industrial','industry','infant','infection','inflation','influence','inform','information','ingredient','initial','initiative','injury','inner','innocent','inquiry','inside','insight','insist','inspire','install','instance','instead','institution','instruction','instructor','instrument','insurance','intellectual','intelligence','intend','intense','intention','interaction','interest','interested','interesting','internal','international','Internet','interpret','interview','into','introduce','introduction','invasion','invest','investigate','investigation','investigator','investment','investor','invite','involve','involved','involvement','iron','island','issue','it','item','its','itself','jacket','jail','jet','job','join','joint','joke','journal','journalist','journey','joy','judge','judgment','juice','jump','junior','jury','just','justice','justify','keep','key','kick','kid','kill','killer','killing','kind','king','kiss','kitchen','knee','knife','knock','know','knowledge','lab','label','labor','laboratory','lack','lady','lake','land','landscape','language','lap','large','largely','last','late','later','Latin','latter','laugh','launch','law','lawn','lawsuit','lawyer','lay','layer','lead','leader','leadership','leading','leaf','league','lean','learn','learning','least','leather','leave','left','leg','legacy','legal','legend','legislation','legitimate','lemon','length','less','lesson','let','letter','level','library','license','lie','life','lifestyle','lift','light','like','likely','limit','limitation','line','link','lip','list','listen','literally','literary','literature','little','live','living','load','loan','local','locate','location','lock','long','long-term','look','loose','lose','loss','lost','lot','lots','loud','love','lovely','lover','low','lower','luck','lucky','lunch','lung','machine','mad','magazine','mail','main','mainly','maintain','maintenance','major','majority','make','maker','male','mall','man','manage','management','manager','manner','manufacturer','manufacturing','many','map','margin','mark','market','marketing','marriage','married','marry','mask','mass','massive','master','match','material','math','matter','may','maybe','mayor','me','meal','mean','meaning','meanwhile','measure','measurement','meat','mechanism','media','medical','medication','medicine','medium','meet','meeting','member','membership','memory','mental','mention','menu','mere','merely','mess','message','metal','meter','method','middle','might','military','milk','million','mind','mine','minister','minor','minority','minute','miracle','mirror','miss','missile','mission','mistake','mix','mixture','mode','model','moderate','modern','modest','mom','moment','money','monitor','month','mood','moon','moral','more','morning','mortgage','most','mostly','mother','motion','motivation','motor','mount','mountain','mouse','mouth','move','movement','movie','much','multiple','murder','muscle','museum','music','musical','musician','must','mutual','my','myself','mystery','myth','naked','name','narrative','narrow','nation','national','native','natural','naturally','nature','near','nearby','nearly','necessarily','necessary','neck','need','negative','negotiate','negotiation','neighbor','neighborhood','neither','nerve','nervous','net','network','never','nevertheless','new','newly','news','newspaper','next','nice','night','nine','no','nobody','nod','noise','nomination','none','nonetheless','noon','nor','normal','normally','north','northern','nose','not','note','nothing','notice','notion','novel','now','nowhere','nuclear','number','numerous','nurse','nut','object','objective','obligation','observation','observe','observer','obtain','obvious','obviously','occasion','occasionally','occupation','occupy','occur','ocean','odd','odds','of','offense','offensive','offer','office','officer','official','often','oh','oil','ok','okay','old','once','one','ongoing','onion','online','only','onto','open','opening','operate','operating','operation','operator','opinion','opponent','opportunity','oppose','opposite','opposition','option','or','orange','order','ordinary','organic','organization','organize','orientation','origin','original','originally','other','others','otherwise','ought','our','ourselves','out','outcome','outside','oven','over','overall','overcome','overlook','owe','own','owner','oxygen','pace','pack','package','page','pain','painful','paint','painter','painting','pair','pale','palm','pan','panel','pant','paper','parent','park','parking','part','participant','participate','participation','particular','particularly','partly','partner','partnership','party','pass','passage','passenger','passion','past','patch','path','patient','pattern','pause','pay','payment','peace','peak','peer','penalty','people','pepper','per','perceive','percentage','perception','perfect','perfectly','perform','performance','perhaps','period','permanent','permission','permit','person','personal','personality','personally','personnel','perspective','persuade','pet','phase','phenomenon','philosophy','phone','photo','photograph','phrase','physical','physically','physician','piano','pick','picture','pie','piece','pile','pilot','pine','pink','pipe','pitch','place','plan','plane','planet','planning','plant','plastic','plate','platform','play','player','please','pleasure','plenty','plot','plus','pocket','poem','poet','poetry','point','pole','police','policy','political','politician','politics','poll','pollution','pool','poor','pop','popular','population','porch','port','portion','portrait','portray','pose','position','positive','possess','possibility','possible','possibly','post','pot','potato','potential','potentially','pound','pour','poverty','powder','power','powerful','practical','practice','pray','prayer','precisely','predict','prefer','preference','pregnancy','pregnant','preparation','prepare','prescription','presence','present','presentation','preserve','president','presidential','press','pressure','pretend','pretty','prevent','previous','price','pride','priest','primarily','primary','prime','principal','principle','print','prior','priority','prison','prisoner','privacy','private','probably','problem','procedure','proceed','process','produce','producer','product','production','profession','professional','professor','profile','profit','program','progress','project','prominent','promise','promote','prompt','proof','proper','property','proportion','proposal','propose','proposed','prosecutor','prospect','protect','protection','protein','protest','proud','prove','provide','provider','province','provision','psychological','public','publication','publish','publisher','pull','punishment','purchase','pure','purpose','pursue','push','put','qualify','quality','quarter','quarterback','question','quick','quickly','quiet','quietly','quit','quite','quote','race','racial','radical','radio','rail','rain','raise','range','rank','rapid','rare','rate','rather','rating','ratio','raw','reach','react','reaction','read','reader','reading','ready','real','reality','realize','really','reason','reasonable','recall','receive','recent','recently','recipe','recognition','recognize','recommendation','record','recording','recover','recovery','recruit','red','reduce','reduction','refer','reference','reflect','reflection','reform','refugee','refuse','regard','regardless','regime','region','regional','register','regular','regularly','regulate','regulation','reinforce','reject','relate','relation','relationship','relative','relatively','relax','release','relevant','relief','religion','religious','rely','remain','remaining','remarkable','remember','remind','remote','remove','repeat','replace','reply','report','reporter','represent','representation','representative','reputation','request','require','requirement','research','researcher','resemble','reservation','resident','resist','resistance','resolution','resolve','resort','resource','respect','respond','response','responsibility','responsible','rest','restaurant','restore','restriction','result','retain','retire','retirement','return','reveal','revenue','review','revolution','rhythm','rice','rich','rid','ride','rifle','right','ring','rise','risk','river','road','rock','role','roll','romantic','roof','room','root','rope','rose','rough','round','route','routine','row','rub','rule','run','running','rural','rush','sad','safe','safety','sake','salad','salary','sale','sales','salt','same','sample','sanction','sand','satellite','satisfaction','satisfy','sauce','save','saving','say','scale','scandal','scared','scenario','scene','schedule','scheme','scholar','scholarship','school','science','scientific','scientist','scope','score','scream','screen','script','sea','search','season','seat','second','secret','secretary','section','sector','secure','security','see','seed','seek','seem','segment','seize','select','selection','self','sell','Senate','senator','send','senior','sense','sensitive','sentence','separate','sequence','series','serious','seriously','serve','service','session','set','setting','settle','settlement','seven','several','severe','sex','sexual','shade','shadow','shake','shall','shape','share','sharp','she','sheet','shelf','shell','shelter','shift','shine','ship','shirt','shock','shoe','shoot','shooting','shop','shopping','shore','short','shortly','shot','should','shoulder','shout','show','shower','shrug','shut','sick','side','sigh','sight','sign','signal','significance','significant','significantly','silence','silent','silver','similar','similarly','simple','simply','sin','since','sing','singer','single','sink','sir','sister','sit','site','situation','six','size','ski','skill','skin','sky','slave','sleep','slice','slide','slight','slightly','slip','slow','slowly','small','smart','smile','smoke','smooth','snap','snow','so','so-called','soccer','social','society','soft','software','soil','solar','soldier','solid','solution','solve','some','somebody','somehow','someone','something','sometimes','somewhat','somewhere','son','song','soon','sophisticated','sorry','sort','soul','sound','soup','source','south','southern','space','Spanish','speak','speaker','special','specialist','species','specific','specifically','speech','speed','spend','spending','spin','spiritual','split','spokesman','sport','spot','spread','spring','square','squeeze','stability','stable','staff','stage','stair','stake','stand','standard','standing','star','stare','start','state','statement','station','statistics','status','stay','steady','steal','steel','step','stick','still','stir','stock','stomach','stone','stood','stop','storage','store','storm','story','straight','strange','stranger','strategic','strategy','stream','street','strengthen','stress','stretch','strike','string','strip','stroke','strong','strongly','structure','struggle','student','studio','study','stuff','stupid','style','subject','submit','subsequent','substance','substantial','succeed','success','successful','successfully','such','sudden','suddenly','sue','suffer','sufficient','sugar','suggest','suggestion','suicide','suit','summer','summit','sun','super','supply','support','supporter','suppose','supposed','Supreme','sure','surely','surface','surgery','surprise','surprised','surprising','surprisingly','surround','survey','survival','survive','survivor','suspect','sustain','swear','sweep','sweet','swim','swing','switch','symbol','symptom','system','table','tablespoon','tactic','tail','take','tale','talent','talk','tall','tank','tap','tape','target','task','taste','tax','taxpayer','tea','teach','teacher','teaching','team','tear','teaspoon','technical','technique','technology','teen','teenager','telephone','telescope','television','tell','temperature','temporary','ten','tend','tendency','tennis','tension','tent','term','terms','terrible','territory','terror','terrorism','terrorist','test','testify','testimony','testing','text','than','thank','thanks','that','the','theater','their','them','theme','themselves','then','theory','therapy','there','therefore','these','they','thick','thin','thing','think','thinking','third','thirty','this','those','though','thought','thousand','threat','threaten','three','throat','through','throughout','throw','thus','ticket','tie','tight','time','tiny','tip','tire','tired','tissue','title','to','tobacco','today','toe','together','tomato','tomorrow','tone','tongue','tonight','too','tool','tooth','top','topic','toss','total','totally','touch','tough','tour','tourist','tournament','toward','towards','tower','town','toy','trace','track','trade','tradition','traditional','traffic','tragedy','trail','train','training','transfer','transform','transformation','transition','translate','transportation','travel','treat','treatment','treaty','tree','tremendous','trend','trial','tribe','trick','trip','troop','trouble','truck','true','truly','trust','truth','try','tube','tunnel','turn','twelve','twenty','twice','twin','two','type','typical','typically','ugly','ultimate','ultimately','unable','uncle','under','undergo','understand','understanding','unfortunately','uniform','union','unique','unit','United','universal','universe','university','unknown','unless','unlike','unlikely','until','unusual','up','upon','upper','urban','urge','us','use','used','useful','user','usual','usually','utility','vacation','valley','valuable','value','variable','variation','variety','various','vary','vast','vegetable','vehicle','venture','version','versus','very','vessel','veteran','via','victim','victory','video','view','viewer','village','violate','violation','violence','violent','virtually','virtue','virus','visible','vision','visit','visitor','visual','vital','voice','volume','volunteer','vote','voter','vulnerable','wage','wait','wake','walk','wall','wander','want','war','warm','warn','warning','wash','waste','watch','water','wave','way','we','weak','wealth','wealthy','weapon','wear','weather','wedding','week','weekend','weekly','weigh','weight','welcome','welfare','well','west','western','wet','what','whatever','wheel','when','whenever','where','whereas','whether','which','while','whisper','white','who','whole','whom','whose','why','wide','widely','widespread','wife','wild','will','willing','win','wind','window','wine','wing','winner','winter','wipe','wire','wisdom','wise','wish','with','withdraw','within','without','witness','woman','wonder','wonderful','wood','wooden','word','work','worker','working','works','workshop','world','worried','worry','worth','would','wound','wrap','write','writer','writing','wrong','yard','yeah','year','yell','yellow','yes','yesterday','yet','yield','you','young','your','yours','yourself','youth','zone'];
+let currentTranslation = "";
+let currentInput = "";
+let currentPronunciationGuide = "";
+let selectedImage = null;
+let cameraStream = null;
+let currentRecognition = null;
+let tesseractLoading = null;
+let deferredInstallPrompt = null;
 
-commonWords.forEach(w=>{
-  if(!OFFLINE_DICT[w]) OFFLINE_DICT[w]=w+" - common English word, used frequently";
-});
+function langLocale(code){return LANG_LOCALES[code] || code;}
+function setStatus(message){$("statusText").textContent = message;}
+function safeRead(key,fallback){
+  try{return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));}
+  catch{return fallback;}
+}
+function normalize(text){
+  return String(text || "").toLocaleLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/[.,!?;:'"`]/g,"")
+    .replace(/\s+/g," ").trim();
+}
+function decodeHTML(value){
+  const decoder=document.createElement("textarea");
+  decoder.innerHTML=value;
+  return decoder.value;
+}
+function populateLanguages(){
+  ["sourceLang","targetLang","pronunciationLang"].forEach(id=>{
+    Object.entries(LANG_NAMES).forEach(([code,name])=>{
+      const option=document.createElement("option");
+      option.value=code;option.textContent=name;$(id).appendChild(option);
+    });
+  });
+  $("sourceLang").value="en";
+  $("targetLang").value="ta";
+  $("pronunciationLang").value="ta";
+}
+populateLanguages();
 
-function pronounceWord(){
-const word=document.getElementById("wordInput").value.trim();if(!word)return;
-originalWord=word;
-const lang=document.getElementById("meaningLang").value || 'ta';
-const langName=document.getElementById("meaningLang").selectedOptions[0].text;
-speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(word);u.lang=lang==='ta'?'ta-IN':lang==='ko'?'ko-KR':lang==='hi'?'hi-IN':lang==='ja'?'ja-JP':'en-US';u.rate=0.9;speechSynthesis.speak(u);
-const res=document.getElementById("result");
-let low=word.toLowerCase();
-let meaningEn=OFFLINE_DICT[low]||"Meaning: "+word+" (common English word - offline)";
+/* THEME AND BRIGHTNESS */
+function theme(value){
+  document.body.dataset.theme=value;
+  localStorage.setItem("ph_theme",value);
+  $("themeBtn").textContent=value==="dark"?"☀️":"🌙";
+}
+theme(localStorage.getItem("ph_theme") || "dark");
+$("themeBtn").onclick=()=>theme(document.body.dataset.theme==="dark"?"light":"dark");
 
-let pron;
-if(lang==='ta') pron=genTamil(word);
-else if(lang==='ko') pron=genKorean(word);
-else if(lang==='hi') pron=genHindi(word);
-else if(lang==='ja') pron=genJapanese(word);
-else pron="/"+word+"/";
+function setBrightness(value){
+  const n=Math.min(120,Math.max(60,Number(value)));
+  $("appShell").style.setProperty("--brightness",n/100);
+  $("brightnessValue").textContent=n+"%";
+  localStorage.setItem("ph_brightness",String(n));
+}
+$("brightnessSlider").value=localStorage.getItem("ph_brightness") || 100;
+setBrightness($("brightnessSlider").value);
+$("brightnessSlider").addEventListener("input",e=>setBrightness(e.target.value));
 
-let trans;
-if(lang==='ta') trans=genTamil(word);
-else if(lang==='ko') trans=genKorean(word);
-else if(lang==='hi') trans=genHindi(word);
-else if(lang==='ja') trans=genJapanese(word);
-else trans=word;
+/* ACCOUNT HELPERS */
+function currentUser(){return safeRead("ph_current_user",null);}
+function historyKey(){const u=currentUser();return u?"ph_history_"+u.email:"ph_history_guest";}
+function statsKey(){const u=currentUser();return u?"ph_stats_"+u.email:"ph_stats_guest";}
+function challengeKey(){const u=currentUser();return u?"ph_challenge_"+u.email:"ph_challenge_guest";}
+function scoreKey(){const u=currentUser();return u?"ph_scores_"+u.email:"ph_scores_guest";}
 
-res.innerHTML=`<b>📚 ${langName} - OFFLINE ✅ 1000+ Words</b><br>
-<b>🔊 Pronunciation in ${langName}:</b><br>
-<span style="color:#10b981;font-size:32px;font-weight:bold">${pron}</span><br>
-<span style="color:var(--muted);font-size:12px">${word} = ${pron}</span><br><br>
-<b>📖 EN (Offline - Instant ⚡):</b><br><span style="color:#60a5fa">${meaningEn}</span><br><br>
-<b>📖 ${langName} (Offline):</b><br><span style="color:#f59e0b;font-size:20px;font-weight:bold">${trans}</span><br><br>
-<span style="font-size:11px;color:var(--muted)">Total Offline Words: ${Object.keys(OFFLINE_DICT).length}+ | No Internet Used | Instant 0ms</span>`;
-
-saveHistory(word,langName);
+/* TRANSLATION CACHE */
+const CACHE_KEY="ph_translation_cache_v5";
+function getCache(){return safeRead(CACHE_KEY,{});}
+function cacheTranslation(key,value){
+  const cache=getCache();cache[key]=value;
+  const keys=Object.keys(cache);
+  if(keys.length>500)keys.slice(0,keys.length-500).forEach(k=>delete cache[k]);
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify(cache));}catch(e){}
 }
 
-function testPronunciation(){
-  if(!originalWord){ alert("Type word first"); return; }
-  const scoreDiv=document.getElementById("score");
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){ scoreDiv.innerHTML='<div class="score-box" style="color:#ef4444">Use Chrome/Edge</div>'; return; }
-  const rec=new SR(); const lang=document.getElementById("meaningLang").value;
-  rec.lang=lang==='ta'?'ta-IN':lang==='ko'?'ko-KR':lang==='hi'?'hi-IN':'en-US';
-  scoreDiv.innerHTML='<div class="score-box">🎤 Listening (Offline)... Say: <b>'+originalWord+'</b></div>';
-  rec.onresult=e=>{
-    let spoken=e.results[0][0].transcript.trim().toLowerCase();
-    let target=originalWord.toLowerCase();
-    let accuracy=spoken===target?100: spoken.includes(target)||target.includes(spoken)?85: Math.round(([...spoken].filter((c,i)=>c===target[i]).length/Math.max(spoken.length,target.length))*100);
-    let emoji=accuracy>=90?'🎉 Perfect!':accuracy>=70?'👍 Good!':accuracy>=40?'🙂 Try again':'😅 Practice';
-    let color=accuracy>=80?'#10b981':accuracy>=50?'#f59e0b':'#ef4444';
-    scoreDiv.innerHTML=`<div class="score-box" style="border-color:${color}"><div>You said:</div><div style="font-size:18px;font-weight:bold">${e.results[0][0].transcript}</div><div>Target: <b>${originalWord}</b></div><div style="margin-top:8px;font-size:24px;font-weight:bold;color:${color}">${accuracy}% - ${emoji}</div><div style="font-size:11px;color:var(--muted)">Offline - No Internet</div></div>`;
+/* WORD OF THE DAY */
+const WORDS = [
+  {word:"Beautiful",meaning:"அழகான",pron:"பியூட்டிஃபுல்",example:"The garden is beautiful."},
+  {word:"Courage",meaning:"தைரியம்",pron:"கரேஜ்",example:"She showed great courage."},
+  {word:"Curious",meaning:"ஆர்வமுள்ள",pron:"க்யூரியஸ்",example:"I am curious to learn."},
+  {word:"Grateful",meaning:"நன்றியுள்ள",pron:"கிரேட்ஃபுல்",example:"I am grateful for your help."},
+  {word:"Improve",meaning:"மேம்படுத்து",pron:"இம்ப்ரூவ்",example:"Practice every day to improve."},
+  {word:"Kindness",meaning:"கருணை",pron:"கைண்ட்னஸ்",example:"Kindness makes the world better."},
+  {word:"Opportunity",meaning:"வாய்ப்பு",pron:"ஆப்பர்ட்யூனிட்டி",example:"This is a great opportunity."},
+  {word:"Confident",meaning:"தன்னம்பிக்கையுள்ள",pron:"கான்ஃபிடன்ட்",example:"Be confident when you speak."},
+  {word:"Knowledge",meaning:"அறிவு",pron:"நாலெட்ஜ்",example:"Knowledge gives us confidence."},
+  {word:"Achievement",meaning:"சாதனை",pron:"அச்சீவ்மென்ட்",example:"This is a wonderful achievement."},
+  {word:"Patient",meaning:"பொறுமையுள்ள",pron:"பேஷன்ட்",example:"Be patient while learning."},
+  {word:"Wonderful",meaning:"அற்புதமான",pron:"வண்டர்ஃபுல்",example:"You did a wonderful job."}
+];
+function dateKey(date=new Date()){
+  return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+}
+function todaysWord(){
+  const start=new Date(new Date().getFullYear(),0,0);
+  const day=Math.floor((new Date()-start)/86400000);
+  return WORDS[day%WORDS.length];
+}
+function renderWordOfDay(){
+  const w=todaysWord();
+  $("dailyWord").textContent=w.word;
+  $("dailyMeaning").textContent=w.meaning;
+  $("dailyPronunciation").textContent=w.pron;
+  $("dailyExample").textContent="Example: "+w.example;
+}
+renderWordOfDay();
+$("dailySpeakBtn").onclick=()=>speakText(todaysWord().word,"en");
+$("dailyPracticeBtn").onclick=()=>{
+  $("wordInput").value=todaysWord().word;
+  $("sourceLang").value="en";$("targetLang").value="ta";
+  $("wordInput").scrollIntoView({behavior:"smooth",block:"center"});
+  translate();
+};
+
+/* DAILY CHALLENGE */
+const CHALLENGE_WORDS=[
+  {word:"Hello",meaning:"வணக்கம்"},
+  {word:"Friend",meaning:"நண்பர்"},
+  {word:"Learning",meaning:"கற்றல்"},
+  {word:"Beautiful",meaning:"அழகான"},
+  {word:"Success",meaning:"வெற்றி"}
+];
+function getChallenge(){
+  let data=safeRead(challengeKey(),{date:dateKey(),done:[]});
+  if(data.date!==dateKey())data={date:dateKey(),done:[]};
+  return data;
+}
+function saveChallenge(data){localStorage.setItem(challengeKey(),JSON.stringify(data));}
+function renderChallenge(){
+  const data=getChallenge();
+  $("challengeList").replaceChildren();
+  CHALLENGE_WORDS.forEach((item,index)=>{
+    const row=document.createElement("div");row.className="challenge-word";
+    const label=document.createElement("label");
+    const checkbox=document.createElement("input");
+    checkbox.type="checkbox";checkbox.checked=data.done.includes(index);
+    checkbox.addEventListener("change",()=>{
+      const latest=getChallenge();
+      if(checkbox.checked&&!latest.done.includes(index))latest.done.push(index);
+      if(!checkbox.checked)latest.done=latest.done.filter(n=>n!==index);
+      saveChallenge(latest);renderChallenge();renderDashboard();
+    });
+    const title=document.createElement("span");
+    title.textContent=item.word+" — "+item.meaning;
+    label.append(checkbox,title);
+    const listen=document.createElement("button");listen.className="secondary";
+    listen.textContent="🔊";
+    listen.title="Listen";
+    listen.onclick=()=>speakText(item.word,"en");
+    const practise=document.createElement("button");practise.className="secondary";
+    practise.textContent="Practise";
+    practise.onclick=()=>{
+      $("wordInput").value=item.word;$("sourceLang").value="en";$("targetLang").value="ta";
+      $("wordInput").scrollIntoView({behavior:"smooth",block:"center"});
+      translate();
+    };
+    row.append(label,listen,practise);$("challengeList").append(row);
+  });
+  const count=data.done.length;
+  const percent=Math.round(count/CHALLENGE_WORDS.length*100);
+  $("challengeProgress").style.width=percent+"%";
+  $("challengeStatus").textContent=count===5?"🎉 Challenge completed! Great work!":count+" of 5 words completed ("+percent+"%).";
+}
+$("resetChallengeBtn").onclick=()=>{
+  if(confirm("Reset today's challenge progress?")){
+    saveChallenge({date:dateKey(),done:[]});renderChallenge();renderDashboard();
+  }
+};
+
+/* LEARNING STATS AND STREAK */
+function getStats(){return safeRead(statsKey(),{days:[],words:[],challenges:[]});}
+function updateLearningActivity(word){
+  const stats=getStats(),today=dateKey();
+  if(!stats.days.includes(today))stats.days.push(today);
+  if(word&&!stats.words.includes(normalize(word)))stats.words.push(normalize(word));
+  const ch=getChallenge();
+  if(ch.done.length===5&&!stats.challenges.includes(today))stats.challenges.push(today);
+  localStorage.setItem(statsKey(),JSON.stringify(stats));
+  renderDashboard();
+}
+function calculateStreak(days){
+  const set=new Set(days),cursor=new Date();
+  let streak=0;
+  if(!set.has(dateKey(cursor)))cursor.setDate(cursor.getDate()-1);
+  while(set.has(dateKey(cursor))){streak++;cursor.setDate(cursor.getDate()-1);}
+  return streak;
+}
+function renderDashboard(){
+  const stats=getStats(),scores=safeRead(scoreKey(),[]);
+  const avg=scores.length?Math.round(scores.reduce((s,x)=>s+x.score,0)/scores.length):0;
+  const challenge=getChallenge();
+  $("statWords").textContent=stats.words.length;
+  $("statAverage").textContent=avg+"%";
+  $("statChallenges").textContent=stats.challenges.length;
+  $("statStreak").textContent=calculateStreak(stats.days)+" 🔥";
+  $("dashboardProgress").style.width=(challenge.done.length/5*100)+"%";
+  $("dashboardMessage").textContent=
+    "You have practised "+stats.words.length+" unique words and completed "+stats.challenges.length+" daily challenges.";
+}
+
+/* DISPLAY RESULT */
+function showResult(source,target,translation,kind){
+  $("result").replaceChildren();
+  const addRow=(label,text,className="")=>{
+    const row=document.createElement("div");row.className="result-row";
+    const heading=document.createElement("div");heading.className="section-label";
+    heading.textContent=label;
+    const content=document.createElement("div");content.className=className;
+    content.textContent=text;
+    row.append(heading,content);$("result").append(row);
   };
-  rec.start();
+  addRow("Original · "+LANG_NAMES[source],currentInput || $("wordInput").value);
+  addRow("Meaning / Translation · "+LANG_NAMES[target],translation,"translation");
+  addRow("Pronunciation guide · "+LANG_NAMES[$("pronunciationLang").value],
+    currentPronunciationGuide || "Loading pronunciation guide...","pronunciation");
+  const tag=document.createElement("span");tag.className="source-tag";tag.textContent=kind;
+  $("result").append(tag);
+  currentTranslation=translation;
 }
-function getHistoryKey(){ let user=JSON.parse(localStorage.getItem("ph_current_user")||"null"); if(user) return "ph_history_"+user.email; return "ph_history_guest"; }
-function saveHistory(w,l){let h=JSON.parse(localStorage.getItem(getHistoryKey())||"[]");h=h.filter(x=>x.word!==w);h.unshift({word:w,lang:l,time:new Date().toLocaleTimeString()});if(h.length>20)h=h.slice(0,20);localStorage.setItem(getHistoryKey(),JSON.stringify(h));renderHistory();}
-function renderHistory(){let h=JSON.parse(localStorage.getItem(getHistoryKey())||"[]");document.getElementById("historyList").innerHTML=h.length?h.map(x=>`<div class="h-item" onclick="document.getElementById('wordInput').value='${x.word}';pronounceWord()"><span>${x.word} <span style="color:#10b981;font-size:11px">(${x.lang})</span></span><span style="font-size:11px;color:var(--muted)">${x.time}</span></div>`).join(''):"No history - Offline";}
-function clearHistory(){localStorage.removeItem(getHistoryKey());renderHistory();}
+
+/* PRONUNCIATION GUIDE */
+async function getPronunciationGuide(text,language){
+  if(!text)return "";
+  try{
+    const url="https://inputtools.google.com/request?text="+encodeURIComponent(text)+
+      "&itc="+encodeURIComponent(language+"-t-i0-und")+"&num=1";
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("Guide unavailable");
+    const data=await response.json();
+    if(data[0]!=="SUCCESS")return "";
+    const suggestions=data?.[1]?.[0]?.[1];
+    return Array.isArray(suggestions)&&suggestions.length?suggestions[0]:"";
+  }catch(e){console.warn("Pronunciation guide unavailable",e);return "";}
+}
+async function updatePronunciationGuide(){
+  const input=currentInput || $("wordInput").value.trim();
+  if(!input)return;
+  const language=$("pronunciationLang").value;
+  currentPronunciationGuide="";
+  const element=$("pronunciationGuide");
+  if(element)element.textContent="Loading pronunciation guide...";
+  const guide=await getPronunciationGuide(input,language);
+  currentPronunciationGuide=guide;
+  const current=$("pronunciationGuide");
+  if(current)current.textContent=guide||"Guide unavailable. You can still use Listen to hear the word.";
+}
+
+/* TRANSLATION */
+async function translate(){
+  const phrase=$("wordInput").value.trim();
+  const from=$("sourceLang").value,to=$("targetLang").value;
+  if(!phrase){setStatus("Enter a word first");$("wordInput").focus();return;}
+  currentInput=phrase;currentTranslation="";currentPronunciationGuide="";
+  $("translateBtn").disabled=true;$("scoreBox").replaceChildren();
+  const key=from+"|"+to+"|"+phrase.toLowerCase();
+  try{
+    let translated;
+    if(from===to)translated=phrase;
+    else if(getCache()[key])translated=getCache()[key];
+    else{
+      setStatus("Getting translation and meaning...");
+      const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(phrase)+
+        "&langpair="+encodeURIComponent(from+"|"+to);
+      const response=await fetch(url);
+      if(!response.ok)throw new Error("Translation service unavailable");
+      const data=await response.json();
+      if(data.responseStatus>=400)throw new Error(data.responseDetails||"Translation failed");
+      translated=data?.responseData?.translatedText;
+      if(!translated)throw new Error("No translation returned");
+      translated=decodeHTML(translated);cacheTranslation(key,translated);
+    }
+    currentTranslation=translated;
+    showResult(from,to,translated,from===to?"Same language":"Translation / meaning");
+    setStatus("Translation completed");
+    saveHistory(phrase,translated,from,to);
+    updateLearningActivity(phrase);
+    await updatePronunciationGuide();
+  }catch(error){
+    const fallback=getCache()[key];
+    if(fallback){
+      currentTranslation=fallback;showResult(from,to,fallback,"Cached translation");
+      setStatus("Using saved translation");await updatePronunciationGuide();
+    }else{
+      $("result").textContent="Translation unavailable: "+error.message+". Check your internet connection.";
+      setStatus("Translation failed");
+    }
+  }finally{$("translateBtn").disabled=false;}
+}
+
+/* SPEECH */
+function speakText(text,language,onComplete){
+  if(!text){setStatus("Enter text first");if(onComplete)onComplete();return;}
+  if(!("speechSynthesis" in window)){setStatus("Speech synthesis is not supported");if(onComplete)onComplete();return;}
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=langLocale(language);utterance.rate=.85;utterance.pitch=1;
+  utterance.onstart=()=>setStatus("Speaking in "+LANG_NAMES[language]+"...");
+  utterance.onend=()=>{setStatus("Speech completed");if(onComplete)onComplete();};
+  utterance.onerror=()=>{setStatus("Speech playback failed. Check browser voices.");if(onComplete)onComplete();};
+  speechSynthesis.speak(utterance);
+}
+function speak(){
+  const text=currentTranslation || $("wordInput").value.trim();
+  const language=currentTranslation?$("targetLang").value:$("sourceLang").value;
+  speakText(text,language);
+}
+function speakThenTranslate(){
+  const phrase=$("wordInput").value.trim();
+  if(!phrase){setStatus("Enter a word first");return;}
+  currentTranslation="";currentInput=phrase;$("scoreBox").replaceChildren();
+  speakText(phrase,$("sourceLang").value,()=>translate());
+}
+function sayHi(){
+  const language=$("pronunciationLang").value;
+  const greetings={
+    en:"Hi! Welcome to Pronunciation Hub. Let's learn together.",
+    ta:"வணக்கம்! உச்சரிப்பு பயிற்சி மையத்திற்கு வரவேற்கிறோம்.",
+    hi:"नमस्ते! उच्चारण अभ्यास केंद्र में आपका स्वागत है।",
+    te:"హలో! ఉచ్చారణ అభ్యాస కేంద్రానికి స్వాగతం.",
+    ml:"നമസ്കാരം! ഉച്ചാരണ പരിശീലന കേന്ദ്രത്തിലേക്ക് സ്വാഗതം.",
+    fr:"Bonjour! Bienvenue dans Pronunciation Hub.",
+    de:"Hallo! Willkommen bei Pronunciation Hub.",
+    es:"¡Hola! Bienvenido a Pronunciation Hub.",
+    ja:"こんにちは！Pronunciation Hubへようこそ。",
+    ko:"안녕하세요! Pronunciation Hub에 오신 것을 환영합니다."
+  };
+  speakText(greetings[language]||"Hi! Welcome to Pronunciation Hub.",language);
+}
+
+/* DOWNLOAD AND WEB SEARCH */
+function downloadTextFile(filename,content){
+  const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download=filename;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadDetails(){
+  const word=$("wordInput").value.trim();
+  if(!word){setStatus("Enter a word before downloading");return;}
+  const details=[
+    "PRONUNCIATION HUB","=================","",
+    "Original word: "+word,
+    "Source language: "+LANG_NAMES[$("sourceLang").value],
+    "Meaning / Translation: "+(currentTranslation||"Not translated"),
+    "Target language: "+LANG_NAMES[$("targetLang").value],
+    "Pronunciation language: "+LANG_NAMES[$("pronunciationLang").value],
+    "Pronunciation guide: "+(currentPronunciationGuide||"Not available"),
+    "Generated: "+new Date().toLocaleString(),
+    "Note: Pronunciation guide is approximate."
+  ].join("\n");
+  downloadTextFile("pronunciation-"+Date.now()+".txt",details);
+  setStatus("Word details downloaded");
+}
+function searchWeb(){
+  const word=$("wordInput").value.trim();
+  if(!word){setStatus("Enter a word to search");return;}
+  const query=encodeURIComponent(word+" meaning pronunciation "+LANG_NAMES[$("targetLang").value]);
+  window.open("https://www.google.com/search?q="+query,"_blank","noopener,noreferrer");
+  saveHistory(word,"Web search",$("sourceLang").value,$("targetLang").value);
+  setStatus("Opened web search in a new tab");
+}
+
+/* PRONUNCIATION SCORE */
+function similarity(a,b){
+  a=normalize(a);b=normalize(b);
+  if(!a||!b)return 0;
+  if(a===b)return 100;
+  const m=a.length,n=b.length;
+  if(Math.max(m,n)>250)return 0;
+  let previous=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){
+    const current=[i];
+    for(let j=1;j<=n;j++){
+      current[j]=Math.min(previous[j]+1,current[j-1]+1,
+        previous[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    previous=current;
+  }
+  return Math.max(0,Math.round((1-previous[n]/Math.max(m,n))*100));
+}
+function saveScore(word,score,said,target){
+  const scores=safeRead(scoreKey(),[]);
+  scores.unshift({word,score,said,target,date:new Date().toLocaleString(),day:dateKey()});
+  localStorage.setItem(scoreKey(),JSON.stringify(scores.slice(0,100)));
+  renderScoreHistory();renderDashboard();
+}
+function renderScoreHistory(){
+  const scores=safeRead(scoreKey(),[]);
+  $("scoreHistory").replaceChildren();
+  if(!scores.length){
+    const empty=document.createElement("div");empty.className="empty";
+    empty.textContent="No scores yet. Use Practice to record your first score.";
+    $("scoreHistory").append(empty);return;
+  }
+  scores.slice(0,12).forEach(item=>{
+    const row=document.createElement("div");row.className="hist-item";
+    const left=document.createElement("span");left.textContent=item.word+" · "+item.score+"%";
+    const right=document.createElement("small");right.textContent=item.date;
+    row.append(left,right);$("scoreHistory").append(row);
+  });
+}
+
+/* SPEECH PRACTICE */
+function practice(){
+  const target=currentTranslation || $("wordInput").value.trim();
+  if(!target){setStatus("Enter text and translate first");return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    $("scoreBox").textContent="Speech recognition is not supported. Try Chrome or Edge.";
+    return;
+  }
+  if(currentRecognition){try{currentRecognition.abort();}catch(e){}}
+  const rec=new SR();currentRecognition=rec;
+  rec.lang=langLocale(currentTranslation?$("targetLang").value:$("sourceLang").value);
+  rec.interimResults=false;rec.maxAlternatives=3;
+  $("scoreBox").textContent="🎙️ Listening now — say the displayed phrase...";
+  $("practiceBtn").disabled=true;
+  rec.onresult=event=>{
+    const alternatives=Array.from(event.results[0]);
+    const best=alternatives.map(item=>({text:item.transcript,score:similarity(target,item.transcript)}))
+      .sort((a,b)=>b.score-a.score)[0];
+    const box=document.createElement("div");box.className="feedback";
+    const said=document.createElement("p");said.textContent="You said: "+best.text;
+    const expected=document.createElement("p");expected.textContent="Target: "+target;
+    const score=document.createElement("div");score.className="score";score.textContent=best.score+"%";
+    score.style.color=best.score>=85?"var(--accent)":best.score>=60?"#f59e0b":"var(--danger)";
+    const note=document.createElement("p");
+    note.textContent=best.score>=90?"Excellent match!":best.score>=75?"Good — refine a few sounds.":best.score>=50?"Getting there — listen and repeat.":"Try again after listening.";
+    const disclaimer=document.createElement("small");disclaimer.className="empty";
+    disclaimer.textContent="This is speech-recognition text similarity, not phonetic scoring. Results can vary by microphone and browser.";
+    box.append(said,expected,score,note,disclaimer);
+    $("scoreBox").replaceChildren(box);
+    saveScore($("wordInput").value.trim(),best.score,best.text,target);
+    saveHistory($("wordInput").value.trim(),"Practice: "+best.score+"%", $("sourceLang").value,$("targetLang").value);
+    updateLearningActivity($("wordInput").value.trim());
+    setStatus("Practice completed · Score: "+best.score+"%");
+  };
+  rec.onerror=event=>{
+    $("scoreBox").textContent="Recognition error: "+event.error+". Check microphone permission.";
+  };
+  rec.onend=()=>{$("practiceBtn").disabled=false;currentRecognition=null;};
+  try{rec.start();}catch(e){$("practiceBtn").disabled=false;setStatus("Could not start microphone. Retry.");}
+}
+
+/* HISTORY */
+function saveHistory(input,output,from,to){
+  if(!input)return;
+  const history=safeRead(historyKey(),[]);
+  history.unshift({input,output,from,to,date:new Date().toLocaleString()});
+  localStorage.setItem(historyKey(),JSON.stringify(history.slice(0,50)));
+  renderHistory();
+}
+function renderHistory(){
+  const history=safeRead(historyKey(),[]);
+  $("history").replaceChildren();
+  if(!history.length){
+    const empty=document.createElement("div");empty.className="empty";empty.textContent="No history yet.";
+    $("history").append(empty);return;
+  }
+  history.forEach(item=>{
+    const row=document.createElement("div");row.className="hist-item";
+    const left=document.createElement("span");left.textContent=item.input+" → "+item.output;
+    const right=document.createElement("small");right.textContent=item.date;
+    row.append(left,right);
+    row.onclick=()=>{
+      $("wordInput").value=item.input;$("sourceLang").value=item.from;$("targetLang").value=item.to;
+      currentInput=item.input;
+      currentTranslation=String(item.output).startsWith("Practice:")||item.output==="Web search"?"":item.output;
+      currentPronunciationGuide="";
+      if(currentTranslation){
+        showResult(item.from,item.to,item.output,"History entry");
+        updatePronunciationGuide();
+      }else $("result").textContent="History entry loaded. Translate or practise this word.";
+      $("scoreBox").replaceChildren();
+    };
+    $("history").append(row);
+  });
+}
+$("clearHistory").onclick=()=>{
+  if(confirm("Clear all practice history?")){
+    localStorage.removeItem(historyKey());renderHistory();
+  }
+};
+
+/* OCR IMAGE UPLOAD */
+$("uploadBtn").onclick=()=>$("imageInput").click();
+$("cameraBtn").onclick=()=>{
+  if(!navigator.mediaDevices?.getUserMedia){$("cameraInput").click();return;}
+  openCamera();
+};
+$("imageInput").onchange=e=>{if(e.target.files[0])loadImage(e.target.files[0]);e.target.value="";};
+$("cameraInput").onchange=e=>{if(e.target.files[0])loadImage(e.target.files[0]);e.target.value="";};
+function loadImage(file){
+  if(!file.type.startsWith("image/")){$("ocrStatus").textContent="Please select an image file.";return;}
+  if(file.size>15*1024*1024){$("ocrStatus").textContent="Image is too large. Maximum size is 15 MB.";return;}
+  selectedImage=file;
+  const preview=$("imagePreview");
+  if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+  const url=URL.createObjectURL(file);
+  preview.src=url;preview.dataset.objectUrl=url;preview.style.display="block";
+  $("ocrStatus").textContent="Image loaded. Click Extract Text.";
+  $("ocrProgress").style.width="0%";
+}
+async function openCamera(){
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    $("cameraVideo").srcObject=cameraStream;$("cameraVideo").style.display="block";
+    $("captureBtn").classList.remove("hide");$("stopCameraBtn").classList.remove("hide");
+    $("ocrStatus").textContent="Camera is active.";
+  }catch(e){$("ocrStatus").textContent="Camera unavailable. Opening device camera...";$("cameraInput").click();}
+}
+function stopCamera(){
+  if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;}
+  $("cameraVideo").srcObject=null;$("cameraVideo").style.display="none";
+  $("captureBtn").classList.add("hide");$("stopCameraBtn").classList.add("hide");
+}
+$("stopCameraBtn").onclick=stopCamera;
+$("captureBtn").onclick=()=>{
+  const video=$("cameraVideo");
+  if(!video.videoWidth){$("ocrStatus").textContent="Camera is not ready.";return;}
+  const canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0);
+  canvas.toBlob(blob=>{
+    if(blob){loadImage(new File([blob],"camera-capture.jpg",{type:"image/jpeg"}));stopCamera();}
+  },"image/jpeg",.92);
+};
+async function loadTesseract(){
+  if(window.Tesseract)return window.Tesseract;
+  if(tesseractLoading)return tesseractLoading;
+  tesseractLoading=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("Tesseract failed to initialize."));
+    script.onerror=()=>{tesseractLoading=null;reject(new Error("Could not load OCR library. Check internet."));};
+    document.head.appendChild(script);
+  });
+  return tesseractLoading;
+}
+async function extractText(){
+  if(!selectedImage){$("ocrStatus").textContent="Upload or capture an image first.";return;}
+  $("extractBtn").disabled=true;$("ocrStatus").textContent="Loading OCR engine...";$("ocrProgress").style.width="5%";
+  try{
+    const Tesseract=await loadTesseract();
+    const language=OCR_LANGUAGES[$("sourceLang").value]||"eng";
+    const result=await Tesseract.recognize(selectedImage,language,{
+      logger:m=>{
+        if(m.status==="recognizing text"){
+          const percent=Math.round(m.progress*100);
+          $("ocrProgress").style.width=percent+"%";
+          $("ocrStatus").textContent="Recognizing text: "+percent+"%";
+        }
+      }
+    });
+    const extracted=result?.data?.text?.trim()||"";
+    $("ocrText").value=extracted;
+    $("ocrStatus").textContent=extracted?"Text extracted successfully!":"No text detected. Try a clearer image.";
+    if(extracted)$("ocrProgress").style.width="100%";
+  }catch(error){$("ocrStatus").textContent="OCR failed: "+error.message;}
+  finally{$("extractBtn").disabled=false;}
+}
+$("extractBtn").onclick=extractText;
+$("useOcrBtn").onclick=()=>{
+  const text=$("ocrText").value.trim();
+  if(!text){$("ocrStatus").textContent="Extract or enter text first.";return;}
+  $("wordInput").value=text;currentTranslation="";currentInput="";currentPronunciationGuide="";
+  $("scoreBox").replaceChildren();$("result").textContent="OCR text loaded. Press Enter or click Translate.";
+  setStatus("OCR text transferred to practice input");
+  $("wordInput").scrollIntoView({behavior:"smooth",block:"center"});$("wordInput").focus();
+};
+$("clearOcrBtn").onclick=()=>{
+  $("ocrText").value="";$("ocrProgress").style.width="0%";$("ocrStatus").textContent="OCR area cleared.";
+  selectedImage=null;
+  const preview=$("imagePreview");
+  if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);delete preview.dataset.objectUrl;}
+  preview.removeAttribute("src");preview.style.display="none";
+};
+
+/* LOCAL DEMO ACCOUNT */
+function users(){return safeRead("ph_users",[]);}
+function updateAccount(){
+  const user=currentUser();
+  $("accountBtn").textContent=user?"👤 "+user.name:"👤 Login";
+  $("logoutBtn").classList.toggle("hide",!user);
+}
+$("accountBtn").onclick=()=>{$("loginModal").style.display="flex";$("loginMessage").textContent="";};
+$("closeModal").onclick=()=>$("loginModal").style.display="none";
+$("loginModal").onclick=e=>{if(e.target===$("loginModal"))$("loginModal").style.display="none";};
+$("signupBtn").onclick=()=>{
+  const name=$("accountName").value.trim();
+  const email=$("accountEmail").value.trim().toLowerCase();
+  const password=$("accountPassword").value;
+  if(!name||!email||!password){$("loginMessage").textContent="Fill in all fields for signup.";return;}
+  const list=users();
+  if(list.some(u=>u.email===email)){$("loginMessage").textContent="Account already exists. Login instead.";return;}
+  list.push({name,email,password});localStorage.setItem("ph_users",JSON.stringify(list));
+  localStorage.setItem("ph_current_user",JSON.stringify({name,email}));
+  $("loginModal").style.display="none";afterAccountChange();
+};
+$("loginSubmit").onclick=()=>{
+  const email=$("accountEmail").value.trim().toLowerCase(),password=$("accountPassword").value;
+  const user=users().find(u=>u.email===email&&u.password===password);
+  if(!user){$("loginMessage").textContent="Email or password not recognized.";return;}
+  localStorage.setItem("ph_current_user",JSON.stringify({name:user.name,email:user.email}));
+  $("loginModal").style.display="none";afterAccountChange();
+};
+function afterAccountChange(){
+  updateAccount();renderHistory();renderScoreHistory();renderChallenge();renderDashboard();
+}
+$("logoutBtn").onclick=()=>{localStorage.removeItem("ph_current_user");afterAccountChange();};
+
+/* PWA INSTALL AND BROWSER OPTIONS */
+window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();deferredInstallPrompt=event;
+  $("installBtn").classList.remove("hide");
+});
+window.addEventListener("appinstalled",()=>{
+  deferredInstallPrompt=null;$("installBtn").textContent="✅ App Installed";
+});
+$("installBtn").onclick=async()=>{
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    const result=await deferredInstallPrompt.userChoice;
+    setStatus(result.outcome==="accepted"?"App installation accepted":"App installation dismissed");
+    deferredInstallPrompt=null;
+  }else{
+    alert("To install: open this site in Chrome or Edge, then use the browser menu and choose Install app or Add to Home screen. Installation requires HTTPS or localhost.");
+  }
+};
+$("browserBtn").onclick=()=>{
+  if(location.protocol==="file:"){
+    alert("For browser use, run this project on localhost or host it on an HTTPS website. Opening the HTML file directly does not enable PWA features.");
+    return;
+  }
+  window.open(location.href,"_blank","noopener,noreferrer");
+};
+
+/* EVENTS */
+$("translateBtn").onclick=translate;
+$("speakBtn").onclick=speak;
+$("practiceBtn").onclick=practice;
+$("downloadBtn").onclick=downloadDetails;
+$("searchBtn").onclick=searchWeb;
+$("hiBtn").onclick=sayHi;
+$("wordInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();speakThenTranslate();}
+});
+$("sourceLang").onchange=()=>{currentTranslation="";currentPronunciationGuide="";};
+$("targetLang").onchange=()=>{currentTranslation="";currentPronunciationGuide="";};
+$("pronunciationLang").onchange=()=>{if(currentInput)updatePronunciationGuide();};
+
+/* SERVICE WORKER */
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  window.addEventListener("load",async()=>{
+    try{await navigator.serviceWorker.register("./sw.js");console.log("Service Worker registered.");}
+    catch(error){console.error("Service Worker registration failed:",error);}
+  });
+}
+
+/* INITIALIZATION */
+updateAccount();
 renderHistory();
+renderScoreHistory();
+renderChallenge();
+renderDashboard();
+setStatus("Ready · Enter a word to begin");
+window.addEventListener("beforeunload",()=>{
+  stopCamera();
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+});
 </script>
 </body>
 </html>
